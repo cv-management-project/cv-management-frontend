@@ -1,0 +1,10 @@
+body {
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: Arial, sans-serif;
+}
+
+a {
+  text-decoration: none;
+}
