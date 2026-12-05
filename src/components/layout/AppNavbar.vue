@@ -1,3 +1,15 @@
+<script setup>
+import { useRouter } from 'vue-router'
+import { authState, isAuthenticated, logout } from '../../stores/auth'
+
+const router = useRouter()
+
+const signOut = () => {
+  logout()
+  router.push('/')
+}
+</script>
+
 <template>
   <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
     <div class="container">
@@ -23,7 +35,12 @@
           </li>
         </ul>
 
-        <RouterLink class="btn btn-outline-light" to="/login"> Connexion </RouterLink>
+        <div v-if="isAuthenticated" class="d-flex align-items-center gap-3">
+          <span class="navbar-text text-white">{{ authState.email }}</span>
+          <button type="button" class="btn btn-outline-light" @click="signOut">Déconnexion</button>
+        </div>
+
+        <RouterLink v-else class="btn btn-outline-light" to="/login"> Connexion </RouterLink>
       </div>
     </div>
   </nav>
