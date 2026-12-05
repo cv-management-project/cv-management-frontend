@@ -43,6 +43,16 @@ export const isAuthenticated = computed(
   () => authState.token !== null && authState.expiresAt > Date.now(),
 )
 
+export const hasValidSession = () => {
+  if (authState.token && authState.expiresAt > Date.now()) {
+    return true
+  }
+  if (authState.token) {
+    logout()
+  }
+  return false
+}
+
 export const login = (loginResponse, email) => {
   Object.assign(authState, {
     token: loginResponse.token,
