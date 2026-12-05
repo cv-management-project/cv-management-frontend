@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import PersonListView from '../views/PersonListView.vue'
 import LoginView from '../views/LoginView.vue'
+import PersonCreateView from '../views/PersonCreateView.vue'
 import { hasValidSession } from '../stores/auth'
 
 const router = createRouter({
@@ -16,6 +17,12 @@ const router = createRouter({
       path: '/persons',
       name: 'persons',
       component: PersonListView,
+    },
+    {
+      path: '/persons/new',
+      name: 'person-create',
+      component: PersonCreateView,
+      meta: { requiresAuth: true },
     },
     {
       path: '/login',

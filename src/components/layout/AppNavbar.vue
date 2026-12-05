@@ -33,6 +33,10 @@ const signOut = () => {
           <li class="nav-item">
             <RouterLink class="nav-link" to="/persons">Annuaire</RouterLink>
           </li>
+
+          <li v-if="isAuthenticated" class="nav-item">
+            <RouterLink class="nav-link" to="/persons/new">Créer une personne</RouterLink>
+          </li>
         </ul>
 
         <div v-if="isAuthenticated" class="d-flex align-items-center gap-3">

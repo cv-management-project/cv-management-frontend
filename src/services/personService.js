@@ -5,3 +5,7 @@ export const getAllPersons = (page = 0, size = 20) => {
     params: { page, size },
   })
 }
+
+export const createPerson = (person) => {
+  return api.post('/persons', person)
+}
