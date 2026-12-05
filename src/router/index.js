@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import PersonListView from '../views/PersonListView.vue'
 import LoginView from '../views/LoginView.vue'
 import PersonCreateView from '../views/PersonCreateView.vue'
+import MyCvView from '../views/MyCvView.vue'
 import { hasValidSession } from '../stores/auth'
 
 const router = createRouter({
@@ -25,6 +26,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/my-cv',
+      name: 'my-cv',
+      component: MyCvView,
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/login',
       name: 'login',
       component: LoginView,
@@ -40,7 +47,7 @@ router.beforeEach((to) => {
   }
 
   if (to.name === 'login' && connected) {
-    return { name: 'persons' }
+    return { name: 'my-cv' }
   }
 
   return true

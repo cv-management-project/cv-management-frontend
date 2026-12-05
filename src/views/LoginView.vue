@@ -30,7 +30,7 @@ const submit = async () => {
   try {
     const response = await loginRequest(email.value.trim(), password.value)
     login(response.data, email.value.trim())
-    router.push(route.query.redirect || '/persons')
+    router.push(route.query.redirect || '/my-cv')
   } catch (err) {
     error.value = errorMessage(err)
   } finally {
