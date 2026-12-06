@@ -3,7 +3,9 @@ import HomeView from '../views/HomeView.vue'
 import PersonListView from '../views/PersonListView.vue'
 import LoginView from '../views/LoginView.vue'
 import PersonCreateView from '../views/PersonCreateView.vue'
+import PersonDetailView from '../views/PersonDetailView.vue'
 import MyCvView from '../views/MyCvView.vue'
+
 import { hasValidSession } from '../stores/auth'
 
 const router = createRouter({
@@ -20,11 +22,17 @@ const router = createRouter({
       component: PersonListView,
     },
     {
+      path: '/persons/:id',
+      name: 'person-detail',
+      component: PersonDetailView,
+    },
+    {
       path: '/persons/new',
       name: 'person-create',
       component: PersonCreateView,
       meta: { requiresAuth: true },
     },
+
     {
       path: '/my-cv',
       name: 'my-cv',
