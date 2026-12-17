@@ -1,5 +1,5 @@
-import api from './api'
+import api, { LOGIN_URL } from './api'
 
 export const loginRequest = (email, password) => {
-  return api.post('/auth/login', { email, password })
+  return api.post(LOGIN_URL, { email, password })
 }

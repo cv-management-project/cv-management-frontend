@@ -1,8 +1,8 @@
 import api from './api'
 
-export const getAllPersons = (page = 0, size = 20) => {
+export const getAllPersons = (page = 0, size = 20, q = '') => {
   return api.get('/persons', {
-    params: { page, size },
+    params: { page, size, q: q || undefined },
   })
 }
 export const getPersonById = (id) => {
@@ -11,8 +11,4 @@ export const getPersonById = (id) => {
 
 export const createPerson = (person) => {
   return api.post('/persons', person)
-}
-
-export const getPersonActivities = (personId) => {
-  return api.get(`/persons/${personId}/activities`)
 }

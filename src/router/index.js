@@ -1,5 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import PersonListView from '../views/PersonListView.vue'
 import LoginView from '../views/LoginView.vue'
 import PersonCreateView from '../views/PersonCreateView.vue'
@@ -9,12 +8,11 @@ import MyCvView from '../views/MyCvView.vue'
 import { hasValidSession } from '../stores/auth'
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHashHistory(),
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: HomeView,
+      redirect: '/persons',
     },
     {
       path: '/persons',

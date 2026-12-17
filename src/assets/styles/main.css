@@ -1,5 +1,4 @@
 body {
-  margin: 0;
   background-color: var(--color-background);
   color: var(--color-text);
   font-family: Arial, sans-serif;
@@ -7,4 +6,35 @@ body {
 
 a {
   text-decoration: none;
+}
+
+.page-center {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+
+.card-title {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.card-link {
+  color: inherit;
+}
+
+.card-link:hover {
+  border-color: var(--color-secondary);
+}
+
+.text-preline {
+  white-space: pre-line;
+}
+
+.app-toast {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 1030;
 }
