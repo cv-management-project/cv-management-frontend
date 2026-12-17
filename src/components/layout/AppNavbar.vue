@@ -7,31 +7,27 @@ const route = useRoute()
 
 const signOut = () => {
   logout()
-  router.push('/persons')
+  router.push('/')
 }
 </script>
 
 <template>
   <nav class="navbar navbar-expand navbar-dark app-navbar">
     <div class="container">
-      <RouterLink class="navbar-brand fw-bold" to="/persons"> CV Management </RouterLink>
+      <RouterLink class="navbar-brand fw-bold" to="/">CV Management</RouterLink>
 
       <div class="navbar-collapse">
         <ul class="navbar-nav me-auto">
           <li class="nav-item">
-            <RouterLink class="nav-link" exact-active-class="active" to="/persons">
-              Annuaire
-            </RouterLink>
+            <RouterLink class="nav-link" exact-active-class="active" to="/">Accueil</RouterLink>
           </li>
 
-          <li v-if="isAuthenticated" class="nav-item">
+          <li class="nav-item">
+            <RouterLink class="nav-link" active-class="active" to="/persons"> Annuaire </RouterLink>
+          </li>
+
+          <li v-if="isAuthenticated && !authState.mustChangePassword" class="nav-item">
             <RouterLink class="nav-link" exact-active-class="active" to="/my-cv">Mon CV</RouterLink>
-          </li>
-
-          <li v-if="isAuthenticated" class="nav-item">
-            <RouterLink class="nav-link" exact-active-class="active" to="/persons/new">
-              Ajouter une personne
-            </RouterLink>
           </li>
         </ul>
 

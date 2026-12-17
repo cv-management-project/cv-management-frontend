@@ -1,8 +1,10 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import PasswordInput from '../components/PasswordInput.vue'
 import { loginRequest } from '../services/authService'
 import { login } from '../stores/auth'
+import { emailError } from '../utils/validation'
 
 const router = useRouter()
 const route = useRoute()
@@ -13,15 +15,11 @@ const loading = ref(false)
 const error = ref(route.query.expired ? 'Votre session a expiré. Reconnectez-vous.' : null)
 const fieldErrors = ref({})
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 const validate = () => {
   const errors = {}
-  const value = email.value.trim()
-  if (!value) {
-    errors.email = 'Veuillez saisir votre email.'
-  } else if (!EMAIL_PATTERN.test(value)) {
-    errors.email = 'Veuillez saisir un email valide, par exemple nom@exemple.com.'
+  const emailMessage = emailError(email.value)
+  if (emailMessage) {
+    errors.email = emailMessage
   }
   if (!password.value) {
     errors.password = 'Veuillez saisir votre mot de passe.'
@@ -57,7 +55,7 @@ const submit = async () => {
     const normalizedEmail = email.value.trim().toLowerCase()
     const response = await loginRequest(normalizedEmail, password.value)
     login(response.data, normalizedEmail)
-    router.push(redirectPath())
+    router.push(response.data.mustChangePassword ? { name: 'change-password' } : redirectPath())
   } catch (err) {
     error.value = errorMessage(err)
   } finally {
@@ -96,15 +94,7 @@ const submit = async () => {
 
               <div class="mb-4">
                 <label for="password" class="form-label">Mot de passe</label>
-                <input
-                  id="password"
-                  v-model="password"
-                  type="password"
-                  class="form-control"
-                  :class="{ 'is-invalid': fieldErrors.password }"
-                  autocomplete="current-password"
-                />
-                <div class="invalid-feedback">{{ fieldErrors.password }}</div>
+                <PasswordInput id="password" v-model="password" :error="fieldErrors.password" />
               </div>
 
               <button type="submit" class="btn btn-primary w-100" :disabled="loading">
