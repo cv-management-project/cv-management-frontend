@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getPersonById } from '../services/personService'
 import { NATURE_LABELS, getActivities } from '../services/activityService'
@@ -74,25 +74,37 @@ const shortUrl = (url) => {
   }
 }
 
-const loadPerson = async () => {
+const loadPerson = async (id, oldId, onCleanup) => {
+  let cancelled = false
+  onCleanup(() => {
+    cancelled = true
+  })
+
+  loading.value = true
+  error.value = null
+  person.value = null
+  activities.value = []
+
   try {
     const [personResponse, activitiesResponse] = await Promise.all([
-      getPersonById(route.params.id),
-      getActivities(route.params.id),
+      getPersonById(id),
+      getActivities(id),
     ])
+    if (cancelled) return
     person.value = personResponse.data
     activities.value = activitiesResponse.data
   } catch (err) {
+    if (cancelled) return
     error.value =
       err.response?.status === 404
         ? "Cette personne n'existe pas."
         : 'Impossible de récupérer le CV.'
   } finally {
-    loading.value = false
+    if (!cancelled) loading.value = false
   }
 }
 
-onMounted(loadPerson)
+watch(() => route.params.id, loadPerson, { immediate: true })
 </script>
 
 <template>

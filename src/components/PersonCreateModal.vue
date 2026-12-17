@@ -4,13 +4,14 @@ import { onBeforeRouteLeave } from 'vue-router'
 import { authState } from '../stores/auth'
 import { createPerson } from '../services/personService'
 import PasswordInput from './PasswordInput.vue'
+import { EMAIL_MESSAGE } from '../utils/validation'
 
 const emit = defineEmits(['close', 'created'])
 
 const FIELD_MESSAGES = {
   lastName: 'Le nom est obligatoire (100 caractères maximum).',
   firstName: 'Le prénom est obligatoire (100 caractères maximum).',
-  email: 'Veuillez saisir un email valide.',
+  email: EMAIL_MESSAGE,
   website: "L'adresse web doit commencer par http:// ou https:// (255 caractères maximum).",
   birthDate: 'La date de naissance doit être dans le passé.',
   password: 'Le mot de passe doit contenir entre 8 caractères et 72 octets.',

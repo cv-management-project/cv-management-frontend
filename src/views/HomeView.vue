@@ -40,6 +40,12 @@ const search = () => {
   router.push('/persons')
 }
 
+const browseAll = () => {
+  directoryState.query = ''
+  directoryState.field = 'ALL'
+  directoryState.page = 0
+}
+
 onMounted(async () => {
   try {
     const response = await getAllPersons(0, 1)
@@ -82,7 +88,7 @@ onMounted(async () => {
           </div>
         </form>
 
-        <RouterLink to="/persons" class="btn btn-light hero-browse mt-3 px-4">
+        <RouterLink to="/persons" class="btn btn-light hero-browse mt-3 px-4" @click="browseAll">
           Parcourir tout l'annuaire <i class="bi bi-arrow-right ms-1"></i>
         </RouterLink>
       </div>

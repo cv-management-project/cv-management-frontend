@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { authState } from '../stores/auth'
 import { updatePerson } from '../services/personService'
+import { EMAIL_MESSAGE } from '../utils/validation'
 
 const props = defineProps({
   person: { type: Object, required: true },
@@ -13,7 +14,7 @@ const emit = defineEmits(['close', 'saved'])
 const FIELD_MESSAGES = {
   lastName: 'Le nom est obligatoire (100 caractères maximum).',
   firstName: 'Le prénom est obligatoire (100 caractères maximum).',
-  email: 'Veuillez saisir un email valide.',
+  email: EMAIL_MESSAGE,
   website: "L'adresse web doit commencer par http:// ou https:// (255 caractères maximum).",
   birthDate: 'La date de naissance doit être dans le passé.',
 }

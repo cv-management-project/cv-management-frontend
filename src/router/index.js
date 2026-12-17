@@ -5,6 +5,7 @@ import LoginView from '../views/LoginView.vue'
 import PersonDetailView from '../views/PersonDetailView.vue'
 import MyCvView from '../views/MyCvView.vue'
 import ChangePasswordView from '../views/ChangePasswordView.vue'
+import NotFoundView from '../views/NotFoundView.vue'
 import PersonCreateModal from '../components/PersonCreateModal.vue'
 
 import { authState, hasValidSession } from '../stores/auth'
@@ -51,6 +52,11 @@ const router = createRouter({
       name: 'change-password',
       component: ChangePasswordView,
       meta: { requiresAuth: true },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: NotFoundView,
     },
   ],
 })

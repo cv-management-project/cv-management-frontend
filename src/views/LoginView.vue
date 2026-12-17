@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import PasswordInput from '../components/PasswordInput.vue'
 import { loginRequest } from '../services/authService'
 import { login } from '../stores/auth'
+import { emailError } from '../utils/validation'
 
 const router = useRouter()
 const route = useRoute()
@@ -14,15 +15,11 @@ const loading = ref(false)
 const error = ref(route.query.expired ? 'Votre session a expiré. Reconnectez-vous.' : null)
 const fieldErrors = ref({})
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 const validate = () => {
   const errors = {}
-  const value = email.value.trim()
-  if (!value) {
-    errors.email = 'Veuillez saisir votre email.'
-  } else if (!EMAIL_PATTERN.test(value)) {
-    errors.email = 'Veuillez saisir un email valide, par exemple nom@exemple.com.'
+  const emailMessage = emailError(email.value)
+  if (emailMessage) {
+    errors.email = emailMessage
   }
   if (!password.value) {
     errors.password = 'Veuillez saisir votre mot de passe.'

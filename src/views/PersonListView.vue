@@ -21,6 +21,7 @@ const totalPages = ref(0)
 const searchInput = ref(directoryState.query)
 const searchField = ref(directoryState.field)
 const loading = ref(true)
+const searching = ref(false)
 const error = ref(null)
 
 let searchTimer = null
@@ -78,10 +79,12 @@ const loadPersons = async () => {
     totalElements.value = page.totalElements
     totalPages.value = page.totalPages
     loading.value = false
+    searching.value = false
   } catch {
     if (request === lastRequest) {
       error.value = 'Impossible de récupérer la liste des personnes.'
       loading.value = false
+      searching.value = false
     }
   }
 }
@@ -97,6 +100,7 @@ const applySearch = () => {
   directoryState.query = searchInput.value.trim()
   directoryState.field = searchField.value
   directoryState.page = 0
+  searching.value = true
   loadPersons()
 }
 
@@ -107,6 +111,7 @@ const clearSearch = () => {
   directoryState.query = ''
   directoryState.field = 'ALL'
   directoryState.page = 0
+  searching.value = true
   loadPersons()
 }
 
@@ -158,7 +163,8 @@ onBeforeUnmount(() => {
       <div>
         <h1 class="h3 card-title mb-1">Annuaire</h1>
         <p class="text-muted mb-0" :class="{ invisible: loading && persons.length === 0 }">
-          <template v-if="directoryState.query">{{ resultLabel }}</template>
+          <template v-if="searching">Recherche en cours…</template>
+          <template v-else-if="directoryState.query">{{ resultLabel }}</template>
           <template v-else>{{ totalElements.toLocaleString('fr-FR') }} personnes</template>
         </p>
       </div>

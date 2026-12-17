@@ -88,6 +88,14 @@ const submit = async () => {
     website: form.website.trim() || null,
   }
 
+  if (payload.year !== null && !Number.isInteger(payload.year)) {
+    fieldErrors.value = {
+      year: `L'année doit être un nombre entier compris entre 1900 et ${currentYear}.`,
+    }
+    saving.value = false
+    return
+  }
+
   try {
     if (props.activity) {
       await updateActivity(props.personId, props.activity.id, payload)
