@@ -7,6 +7,7 @@ const emptySession = () => ({
   personId: null,
   email: null,
   expiresAt: null,
+  mustChangePassword: false,
 })
 
 const loadSession = () => {
@@ -59,6 +60,7 @@ export const login = (loginResponse, email) => {
     personId: loginResponse.personId,
     email,
     expiresAt: Date.now() + loginResponse.expiresIn * 1000,
+    mustChangePassword: loginResponse.mustChangePassword === true,
   })
   saveSession({ ...authState })
 }
@@ -66,4 +68,9 @@ export const login = (loginResponse, email) => {
 export const logout = () => {
   Object.assign(authState, emptySession())
   removeSession()
+}
+
+export const updateSessionEmail = (email) => {
+  authState.email = email
+  saveSession({ ...authState })
 }
