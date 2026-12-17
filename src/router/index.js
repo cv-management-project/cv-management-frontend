@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import HomeView from '../views/HomeView.vue'
 import PersonListView from '../views/PersonListView.vue'
 import LoginView from '../views/LoginView.vue'
 import PersonCreateView from '../views/PersonCreateView.vue'
@@ -12,7 +13,8 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/persons',
+      name: 'home',
+      component: HomeView,
     },
     {
       path: '/persons',

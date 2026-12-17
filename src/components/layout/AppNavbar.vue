@@ -14,10 +14,14 @@ const signOut = () => {
 <template>
   <nav class="navbar navbar-expand navbar-dark app-navbar">
     <div class="container">
-      <RouterLink class="navbar-brand fw-bold" to="/persons"> CV Management </RouterLink>
+      <RouterLink class="navbar-brand fw-bold" to="/">CV Management</RouterLink>
 
       <div class="navbar-collapse">
         <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <RouterLink class="nav-link" exact-active-class="active" to="/">Accueil</RouterLink>
+          </li>
+
           <li class="nav-item">
             <RouterLink class="nav-link" exact-active-class="active" to="/persons">
               Annuaire

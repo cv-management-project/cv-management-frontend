@@ -107,17 +107,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div
-      v-if="!isAuthenticated"
-      class="alert alert-light border d-flex justify-content-between align-items-center mb-4"
-    >
-      <span>
-        Les CV sont consultables librement. Vous avez un compte ? Connectez-vous pour modifier votre
-        CV.
-      </span>
-      <RouterLink to="/login" class="btn btn-primary btn-sm ms-3">Se connecter</RouterLink>
-    </div>
-
     <div v-if="error" class="alert alert-danger">{{ error }}</div>
 
     <div v-else-if="persons.length === 0" class="text-center text-muted py-5">
