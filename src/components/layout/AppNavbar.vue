@@ -27,7 +27,7 @@ const signOut = () => {
           </li>
 
           <li v-if="isAuthenticated && !authState.mustChangePassword" class="nav-item">
-            <RouterLink class="nav-link" exact-active-class="active" to="/my-cv">Mon CV</RouterLink>
+            <RouterLink class="nav-link" exact-active-class="active" to="/my-cv">Profil</RouterLink>
           </li>
         </ul>
 
