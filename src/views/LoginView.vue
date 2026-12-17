@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import PasswordInput from '../components/PasswordInput.vue'
 import { loginRequest } from '../services/authService'
 import { login } from '../stores/auth'
 
@@ -57,7 +58,7 @@ const submit = async () => {
     const normalizedEmail = email.value.trim().toLowerCase()
     const response = await loginRequest(normalizedEmail, password.value)
     login(response.data, normalizedEmail)
-    router.push(redirectPath())
+    router.push(response.data.mustChangePassword ? { name: 'change-password' } : redirectPath())
   } catch (err) {
     error.value = errorMessage(err)
   } finally {
@@ -96,15 +97,7 @@ const submit = async () => {
 
               <div class="mb-4">
                 <label for="password" class="form-label">Mot de passe</label>
-                <input
-                  id="password"
-                  v-model="password"
-                  type="password"
-                  class="form-control"
-                  :class="{ 'is-invalid': fieldErrors.password }"
-                  autocomplete="current-password"
-                />
-                <div class="invalid-feedback">{{ fieldErrors.password }}</div>
+                <PasswordInput id="password" v-model="password" :error="fieldErrors.password" />
               </div>
 
               <button type="submit" class="btn btn-primary w-100" :disabled="loading">

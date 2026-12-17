@@ -2,7 +2,6 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAllPersons } from '../services/personService'
-import { isAuthenticated } from '../stores/auth'
 import { directoryState } from '../stores/directory'
 
 const router = useRouter()
@@ -26,7 +25,7 @@ const tasks = [
     restricted: true,
   },
   {
-    to: '/persons/new',
+    to: { name: 'person-create' },
     icon: 'bi-person-plus',
     title: 'Ajouter une personne',
     text: "Inscrivez un nouveau membre dans l'annuaire par cooptation.",
@@ -36,6 +35,7 @@ const tasks = [
 
 const search = () => {
   directoryState.query = searchInput.value.trim()
+  directoryState.field = 'ALL'
   directoryState.page = 0
   router.push('/persons')
 }
@@ -52,13 +52,13 @@ onMounted(async () => {
 
 <template>
   <div class="d-flex flex-column flex-grow-1">
-    <section class="home-hero text-white flex-grow-1 d-flex align-items-center">
+    <section class="home-hero d-flex flex-column justify-content-center text-white">
       <div class="container py-5 text-center">
         <p class="hero-muted mb-2" :class="{ invisible: totalPersons === null }">
           <i class="bi bi-people me-1"></i>
           {{ totalPersons?.toLocaleString('fr-FR') }} CV consultables librement
         </p>
-        <h1 class="display-5 fw-semibold mb-3">Trouvez le CV d'un membre</h1>
+        <h1 class="display-6 fw-semibold mb-3">Trouvez le CV d'un membre</h1>
         <p class="fs-5 hero-muted mb-4">
           Recherchez par nom, prénom ou intitulé d'activité. La consultation est libre, sans
           inscription.
@@ -82,23 +82,17 @@ onMounted(async () => {
           </div>
         </form>
 
-        <RouterLink to="/persons" class="btn btn-light btn-lg hero-browse mt-4 px-4">
+        <RouterLink to="/persons" class="btn btn-light hero-browse mt-3 px-4">
           Parcourir tout l'annuaire <i class="bi bi-arrow-right ms-1"></i>
         </RouterLink>
       </div>
     </section>
 
-    <section class="container py-4">
-      <div class="d-flex justify-content-between align-items-baseline mb-3">
-        <h2 class="h5 card-title mb-0">Ce que vous pouvez faire</h2>
-        <p v-if="!isAuthenticated" class="small text-muted mb-0">
-          Déjà membre ?
-          <RouterLink to="/login">Se connecter</RouterLink>
-        </p>
-      </div>
+    <section class="home-tasks container d-flex flex-column justify-content-center py-4">
+      <h2 class="h5 card-title mb-4">Ce que vous pouvez faire</h2>
 
       <div class="row g-4">
-        <div v-for="task in tasks" :key="task.to" class="col-4">
+        <div v-for="task in tasks" :key="task.title" class="col-4">
           <RouterLink :to="task.to" class="card card-link task-card shadow-sm h-100">
             <div class="card-body d-flex gap-3 p-4">
               <span class="feature-icon"><i class="bi" :class="task.icon"></i></span>
@@ -122,7 +116,12 @@ onMounted(async () => {
 
 <style scoped>
 .home-hero {
+  flex: 1 0 auto;
   background-color: var(--color-primary);
+}
+
+.home-tasks {
+  flex: 2 0 auto;
 }
 
 .hero-muted {
@@ -158,14 +157,14 @@ onMounted(async () => {
 
 .feature-icon {
   flex-shrink: 0;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 3rem;
+  height: 3rem;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 0.5rem;
   background-color: rgba(30, 58, 95, 0.08);
   color: var(--color-primary);
-  font-size: 1.1rem;
+  font-size: 1.25rem;
 }
 </style>

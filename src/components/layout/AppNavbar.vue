@@ -7,7 +7,7 @@ const route = useRoute()
 
 const signOut = () => {
   logout()
-  router.push('/persons')
+  router.push('/')
 }
 </script>
 
@@ -23,19 +23,11 @@ const signOut = () => {
           </li>
 
           <li class="nav-item">
-            <RouterLink class="nav-link" exact-active-class="active" to="/persons">
-              Annuaire
-            </RouterLink>
+            <RouterLink class="nav-link" active-class="active" to="/persons"> Annuaire </RouterLink>
           </li>
 
-          <li v-if="isAuthenticated" class="nav-item">
+          <li v-if="isAuthenticated && !authState.mustChangePassword" class="nav-item">
             <RouterLink class="nav-link" exact-active-class="active" to="/my-cv">Mon CV</RouterLink>
-          </li>
-
-          <li v-if="isAuthenticated" class="nav-item">
-            <RouterLink class="nav-link" exact-active-class="active" to="/persons/new">
-              Ajouter une personne
-            </RouterLink>
           </li>
         </ul>
 

@@ -1,59 +1,24 @@
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
-import { authState } from '../stores/auth'
-import {
-  NATURE_LABELS,
-  createActivity,
-  deleteActivity,
-  getActivities,
-  updateActivity,
-} from '../services/activityService'
+import { computed, onMounted, ref, watch } from 'vue'
+import { authState, updateSessionEmail } from '../stores/auth'
+import { getPersonById } from '../services/personService'
+import { NATURE_LABELS, deleteActivity, getActivities } from '../services/activityService'
+import ActivityFormModal from '../components/ActivityFormModal.vue'
+import ProfileFormModal from '../components/ProfileFormModal.vue'
 
-const FIELD_MESSAGES = {
-  year: "L'année est obligatoire (entre 1900 et l'année en cours).",
-  nature: 'La nature est obligatoire.',
-  title: 'Le titre est obligatoire (150 caractères maximum).',
-  description: 'La description ne doit pas dépasser 2000 caractères.',
-  website: "L'adresse web doit commencer par http:// ou https:// (255 caractères maximum).",
-}
-
-const INVALID_FORM_MESSAGE = 'Certaines informations sont invalides. Vérifiez le formulaire.'
-
-const DUPLICATE_MESSAGE = 'Cette activité existe déjà dans votre CV.'
-
-const UNSAVED_MESSAGE = 'Vos modifications non enregistrées seront perdues. Voulez-vous continuer ?'
-
-const currentYear = new Date().getFullYear()
-
-const emptyForm = () => ({
-  year: currentYear,
-  nature: 'EXPERIENCE',
-  title: '',
-  description: '',
-  website: '',
-})
-
+const person = ref(null)
 const activities = ref([])
 const loading = ref(true)
-const loadError = ref(null)
+const profileError = ref(null)
+const activitiesError = ref(null)
+const listError = ref(null)
 
-const form = reactive(emptyForm())
-const editingId = ref(null)
-const fieldErrors = ref({})
-const formError = ref(null)
-const saving = ref(false)
-const success = ref(null)
+const profileModalOpen = ref(false)
+const activityModal = ref(null)
 const activityToDelete = ref(null)
 const deleting = ref(false)
+const success = ref(null)
 let successTimer = null
-let savedForm = JSON.stringify(form)
-
-const markFormSaved = () => {
-  savedForm = JSON.stringify(form)
-}
-
-const confirmDiscard = () => JSON.stringify(form) === savedForm || window.confirm(UNSAVED_MESSAGE)
 
 watch(success, (message) => {
   clearTimeout(successTimer)
@@ -62,111 +27,53 @@ watch(success, (message) => {
   }
 })
 
+const initials = computed(() =>
+  `${person.value?.firstName?.charAt(0) ?? ''}${person.value?.lastName?.charAt(0) ?? ''}`.toUpperCase(),
+)
+
+const birthDate = computed(() => person.value?.birthDate?.split('-').reverse().join('/') ?? null)
+
 const sortedActivities = computed(() =>
   [...activities.value].sort((a, b) => b.year - a.year || b.id - a.id),
 )
 
+const loadPerson = async () => {
+  try {
+    const response = await getPersonById(authState.personId)
+    person.value = response.data
+  } catch {
+    profileError.value = 'Impossible de récupérer votre profil.'
+  }
+}
+
 const loadActivities = async () => {
-  loading.value = true
-  loadError.value = null
+  activitiesError.value = null
   try {
     const response = await getActivities(authState.personId)
     activities.value = response.data
   } catch {
-    loadError.value = 'Impossible de récupérer vos activités.'
-  } finally {
-    loading.value = false
+    activitiesError.value = 'Impossible de récupérer vos activités.'
   }
 }
 
-const resetForm = () => {
-  Object.assign(form, emptyForm())
-  editingId.value = null
-  fieldErrors.value = {}
-  formError.value = null
-  markFormSaved()
+const onProfileSaved = (updatedPerson) => {
+  person.value = updatedPerson
+  if (updatedPerson.email !== authState.email) {
+    updateSessionEmail(updatedPerson.email)
+  }
+  profileModalOpen.value = false
+  success.value = 'Profil mis à jour.'
 }
 
-const startEdit = (activity) => {
-  if (!confirmDiscard()) {
-    return
-  }
-  resetForm()
-  success.value = null
-  editingId.value = activity.id
-  Object.assign(form, {
-    year: activity.year,
-    nature: activity.nature,
-    title: activity.title,
-    description: activity.description || '',
-    website: activity.website || '',
-  })
-  markFormSaved()
+const openActivityModal = (activity = null) => {
+  listError.value = null
+  activityModal.value = { activity }
 }
 
-const handleError = (err) => {
-  const status = err.response?.status
-  const data = err.response?.data
-
-  if (status === 400 && data?.errors) {
-    fieldErrors.value = Object.fromEntries(
-      Object.keys(data.errors).map((field) => [field, data.errors[field] || FIELD_MESSAGES[field]]),
-    )
-    return
-  }
-  if (status === 400) {
-    formError.value = INVALID_FORM_MESSAGE
-    return
-  }
-  if (status === 409) {
-    fieldErrors.value = { title: DUPLICATE_MESSAGE }
-    return
-  }
-  if (status === 403) {
-    formError.value = 'Vous ne pouvez modifier que votre propre CV.'
-    return
-  }
-  if (status === 404) {
-    formError.value = "Cette activité n'existe plus."
-    loadActivities()
-    return
-  }
-  formError.value = "Impossible d'enregistrer l'activité. Réessayez plus tard."
-}
-
-const submit = async () => {
-  saving.value = true
-  fieldErrors.value = {}
-  formError.value = null
-  success.value = null
-
-  const payload = {
-    year: form.year === '' ? null : Number(form.year),
-    nature: form.nature,
-    title: form.title.trim(),
-    description: form.description.trim() || null,
-    website: form.website.trim() || null,
-  }
-
-  try {
-    if (editingId.value) {
-      await updateActivity(authState.personId, editingId.value, payload)
-      success.value = 'Activité modifiée.'
-    } else {
-      await createActivity(authState.personId, payload)
-      success.value = 'Activité ajoutée.'
-    }
-    resetForm()
-    await loadActivities()
-  } catch (err) {
-    handleError(err)
-  } finally {
-    saving.value = false
-  }
-}
-
-const askDelete = (activity) => {
-  activityToDelete.value = activity
+const onActivitySaved = async (message) => {
+  activityModal.value = null
+  success.value = message
+  await loadActivities()
 }
 
 const closeDeleteDialog = () => {
@@ -174,45 +81,172 @@ const closeDeleteDialog = () => {
 }
 
 const confirmDelete = async () => {
-  const activity = activityToDelete.value
+  if (deleting.value) return
   deleting.value = true
-  success.value = null
-  formError.value = null
+  listError.value = null
   try {
-    await deleteActivity(authState.personId, activity.id)
-    if (editingId.value === activity.id) {
-      resetForm()
-    }
+    await deleteActivity(authState.personId, activityToDelete.value.id)
     success.value = 'Activité supprimée.'
-    await loadActivities()
   } catch (err) {
-    handleError(err)
+    listError.value =
+      err.response?.status === 404
+        ? "Cette activité n'existe plus."
+        : "Impossible de supprimer l'activité. Réessayez plus tard."
   } finally {
     deleting.value = false
     activityToDelete.value = null
   }
+  await loadActivities()
 }
 
-onBeforeRouteLeave(() => !authState.token || confirmDiscard())
-
-onMounted(loadActivities)
+onMounted(async () => {
+  await Promise.all([loadPerson(), loadActivities()])
+  loading.value = false
+})
 </script>
 
 <template>
   <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h1 class="h3 card-title mb-1">Mon CV</h1>
-        <p class="text-muted mb-0">Gérez les activités affichées sur votre CV public.</p>
-      </div>
-      <RouterLink :to="`/persons/${authState.personId}`" class="btn btn-primary">
-        Voir mon CV public
-      </RouterLink>
+    <div class="mb-4">
+      <h1 class="h3 card-title mb-1">Mon CV</h1>
+      <p class="text-muted mb-0">
+        Gérez votre profil et les activités affichées sur votre CV public.
+      </p>
     </div>
 
     <div v-if="success" class="alert alert-success app-toast shadow" role="status">
       {{ success }}
     </div>
+
+    <div v-if="loading" class="text-muted py-5 text-center">Chargement de votre CV...</div>
+
+    <template v-else>
+      <div v-if="profileError" class="alert alert-danger">{{ profileError }}</div>
+
+      <div v-else class="card mb-4">
+        <div class="card-body p-4 d-flex align-items-center gap-4">
+          <div
+            class="profile-initials rounded-circle text-white fs-3 fw-semibold d-flex align-items-center justify-content-center flex-shrink-0"
+            aria-hidden="true"
+          >
+            {{ initials }}
+          </div>
+
+          <div class="flex-grow-1 text-break">
+            <h2 class="h4 mb-2">{{ person.firstName }} {{ person.lastName }}</h2>
+            <ul class="list-inline text-muted mb-0">
+              <li class="list-inline-item me-4">
+                <i class="bi bi-envelope me-2"></i>{{ person.email }}
+              </li>
+              <li v-if="person.website" class="list-inline-item me-4">
+                <i class="bi bi-globe me-2"></i>
+                <a :href="person.website" target="_blank" rel="noopener noreferrer">
+                  {{ person.website }}
+                </a>
+              </li>
+              <li v-if="birthDate" class="list-inline-item">
+                <i class="bi bi-calendar3 me-2"></i>Né(e) le {{ birthDate }}
+              </li>
+            </ul>
+          </div>
+
+          <div class="d-flex gap-2 flex-shrink-0">
+            <button type="button" class="btn btn-outline-primary" @click="profileModalOpen = true">
+              <i class="bi bi-pencil me-2"></i>Modifier mon profil
+            </button>
+            <RouterLink :to="`/persons/${authState.personId}`" class="btn btn-primary">
+              Voir mon CV public
+            </RouterLink>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 card-title mb-0">
+              Mes activités
+              <span v-if="!activitiesError" class="text-muted fw-normal">
+                ({{ sortedActivities.length }})
+              </span>
+            </h2>
+            <button type="button" class="btn btn-primary" @click="openActivityModal()">
+              <i class="bi bi-plus-lg me-2"></i>Ajouter une activité
+            </button>
+          </div>
+
+          <div v-if="listError" class="alert alert-danger" role="alert">{{ listError }}</div>
+
+          <div v-if="activitiesError" class="alert alert-danger mb-0">{{ activitiesError }}</div>
+
+          <p v-else-if="sortedActivities.length === 0" class="text-muted py-4 text-center mb-0">
+            Votre CV est vide. Ajoutez votre première activité.
+          </p>
+
+          <div v-else class="list-group list-group-flush">
+            <div
+              v-for="activity in sortedActivities"
+              :key="activity.id"
+              class="list-group-item px-0 py-3"
+            >
+              <div class="d-flex justify-content-between gap-3">
+                <div class="flex-grow-1 text-break">
+                  <div class="small text-muted mb-1">
+                    {{ activity.year }} · {{ NATURE_LABELS[activity.nature] }}
+                  </div>
+                  <h3 class="h6 fw-semibold mb-1">{{ activity.title }}</h3>
+                  <p v-if="activity.description" class="mb-1 text-muted text-preline">
+                    {{ activity.description }}
+                  </p>
+                  <a
+                    v-if="activity.website"
+                    :href="activity.website"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="small"
+                  >
+                    {{ activity.website }}
+                  </a>
+                </div>
+
+                <div class="d-flex align-items-start gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    @click="openActivityModal(activity)"
+                  >
+                    Modifier
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    @click="activityToDelete = activity"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <ProfileFormModal
+      v-if="profileModalOpen"
+      :person="person"
+      @close="profileModalOpen = false"
+      @saved="onProfileSaved"
+    />
+
+    <ActivityFormModal
+      v-if="activityModal"
+      :person-id="authState.personId"
+      :activity="activityModal.activity"
+      @close="activityModal = null"
+      @saved="onActivitySaved"
+      @outdated="loadActivities"
+    />
 
     <template v-if="activityToDelete">
       <div class="modal-backdrop fade show"></div>
@@ -264,177 +298,13 @@ onMounted(loadActivities)
         </div>
       </div>
     </template>
-
-    <div class="row g-4 align-items-start">
-      <div class="col-7">
-        <div class="card">
-          <div class="card-body p-4">
-            <h2 class="h5 card-title mb-3">
-              Mes activités
-              <span v-if="!loading && !loadError" class="text-muted fw-normal">
-                ({{ sortedActivities.length }})
-              </span>
-            </h2>
-
-            <div v-if="loading" class="text-muted py-4 text-center">
-              Chargement de vos activités...
-            </div>
-
-            <div v-else-if="loadError" class="alert alert-danger mb-0">{{ loadError }}</div>
-
-            <p v-else-if="sortedActivities.length === 0" class="text-muted py-4 text-center mb-0">
-              Votre CV est vide. Ajoutez votre première activité avec le formulaire à droite.
-            </p>
-
-            <div v-else class="list-group list-group-flush">
-              <div
-                v-for="activity in sortedActivities"
-                :key="activity.id"
-                class="list-group-item px-0 py-3"
-                :class="{ 'list-group-item-primary px-3': editingId === activity.id }"
-              >
-                <div class="d-flex justify-content-between gap-3">
-                  <div class="flex-grow-1 text-break">
-                    <div class="small text-muted mb-1">
-                      {{ activity.year }} · {{ NATURE_LABELS[activity.nature] }}
-                    </div>
-                    <h3 class="h6 fw-semibold mb-1">{{ activity.title }}</h3>
-                    <p v-if="activity.description" class="mb-1 text-muted text-preline">{{ activity.description }}</p>
-                    <a
-                      v-if="activity.website"
-                      :href="activity.website"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="small"
-                    >
-                      {{ activity.website }}
-                    </a>
-                  </div>
-
-                  <div class="d-flex align-items-start gap-2 flex-shrink-0">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-primary"
-                      @click="startEdit(activity)"
-                    >
-                      Modifier
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger"
-                      @click="askDelete(activity)"
-                    >
-                      Supprimer
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-5 sticky-top">
-        <div class="card">
-          <div class="card-body p-4">
-            <h2 class="h5 card-title mb-1">
-              {{ editingId ? "Modifier l'activité" : 'Ajouter une activité' }}
-            </h2>
-            <p class="small text-muted mb-3">* Champs obligatoires</p>
-
-            <div v-if="formError" class="alert alert-danger" role="alert">{{ formError }}</div>
-
-            <form novalidate @submit.prevent="submit">
-              <div class="row g-3">
-                <div class="col-4">
-                  <label for="year" class="form-label">Année *</label>
-                  <input
-                    id="year"
-                    v-model="form.year"
-                    type="number"
-                    class="form-control"
-                    :class="{ 'is-invalid': fieldErrors.year }"
-                    min="1900"
-                    :max="currentYear"
-                  />
-                  <div class="invalid-feedback">{{ fieldErrors.year }}</div>
-                  <div v-if="!fieldErrors.year" class="form-text">Entre 1900 et {{ currentYear }}.</div>
-                </div>
-
-                <div class="col-8">
-                  <label for="nature" class="form-label">Nature *</label>
-                  <select
-                    id="nature"
-                    v-model="form.nature"
-                    class="form-select"
-                    :class="{ 'is-invalid': fieldErrors.nature }"
-                  >
-                    <option v-for="(label, value) in NATURE_LABELS" :key="value" :value="value">
-                      {{ label }}
-                    </option>
-                  </select>
-                  <div class="invalid-feedback">{{ fieldErrors.nature }}</div>
-                </div>
-
-                <div class="col-12">
-                  <label for="title" class="form-label">Titre *</label>
-                  <input
-                    id="title"
-                    v-model="form.title"
-                    type="text"
-                    class="form-control"
-                    :class="{ 'is-invalid': fieldErrors.title }"
-                    maxlength="150"
-                  />
-                  <div class="invalid-feedback">{{ fieldErrors.title }}</div>
-                </div>
-
-                <div class="col-12">
-                  <label for="description" class="form-label">Description</label>
-                  <textarea
-                    id="description"
-                    v-model="form.description"
-                    class="form-control"
-                    :class="{ 'is-invalid': fieldErrors.description }"
-                    rows="4"
-                    maxlength="2000"
-                  ></textarea>
-                  <div class="invalid-feedback">{{ fieldErrors.description }}</div>
-                </div>
-
-                <div class="col-12">
-                  <label for="website" class="form-label">Adresse web</label>
-                  <input
-                    id="website"
-                    v-model="form.website"
-                    type="url"
-                    class="form-control"
-                    :class="{ 'is-invalid': fieldErrors.website }"
-                    maxlength="255"
-                    placeholder="https://..."
-                  />
-                  <div class="invalid-feedback">{{ fieldErrors.website }}</div>
-                </div>
-              </div>
-
-              <div class="d-flex justify-content-end gap-2 mt-4">
-                <button
-                  v-if="editingId"
-                  type="button"
-                  class="btn btn-outline-secondary"
-                  :disabled="saving"
-                  @click="resetForm"
-                >
-                  Annuler
-                </button>
-                <button type="submit" class="btn btn-primary" :disabled="saving">
-                  {{ saving ? 'Enregistrement...' : editingId ? 'Enregistrer' : 'Ajouter' }}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
+
+<style scoped>
+.profile-initials {
+  width: 5rem;
+  height: 5rem;
+  background-color: var(--color-primary);
+}
+</style>

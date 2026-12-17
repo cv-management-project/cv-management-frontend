@@ -2,11 +2,12 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import PersonListView from '../views/PersonListView.vue'
 import LoginView from '../views/LoginView.vue'
-import PersonCreateView from '../views/PersonCreateView.vue'
 import PersonDetailView from '../views/PersonDetailView.vue'
 import MyCvView from '../views/MyCvView.vue'
+import ChangePasswordView from '../views/ChangePasswordView.vue'
+import PersonCreateModal from '../components/PersonCreateModal.vue'
 
-import { hasValidSession } from '../stores/auth'
+import { authState, hasValidSession } from '../stores/auth'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -20,19 +21,20 @@ const router = createRouter({
       path: '/persons',
       name: 'persons',
       component: PersonListView,
+      children: [
+        {
+          path: 'new',
+          name: 'person-create',
+          component: PersonCreateModal,
+          meta: { requiresAuth: true },
+        },
+      ],
     },
     {
       path: '/persons/:id',
       name: 'person-detail',
       component: PersonDetailView,
     },
-    {
-      path: '/persons/new',
-      name: 'person-create',
-      component: PersonCreateView,
-      meta: { requiresAuth: true },
-    },
-
     {
       path: '/my-cv',
       name: 'my-cv',
@@ -44,6 +46,12 @@ const router = createRouter({
       name: 'login',
       component: LoginView,
     },
+    {
+      path: '/change-password',
+      name: 'change-password',
+      component: ChangePasswordView,
+      meta: { requiresAuth: true },
+    },
   ],
 })
 
@@ -52,6 +60,14 @@ router.beforeEach((to) => {
 
   if (to.meta.requiresAuth && !connected) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+
+  if (to.meta.requiresAuth && authState.mustChangePassword && to.name !== 'change-password') {
+    return { name: 'change-password' }
+  }
+
+  if (to.name === 'change-password' && !authState.mustChangePassword) {
+    return { name: 'my-cv' }
   }
 
   if (to.name === 'login' && connected) {
