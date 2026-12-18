@@ -2,7 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PasswordInput from '../components/PasswordInput.vue'
-import { changePasswordRequest } from '../services/authService'
+import { changePasswordRequest, logoutRequest } from '../services/authService'
 import { authState, login, logout } from '../stores/auth'
 
 const router = useRouter()
@@ -74,7 +74,8 @@ const submit = async () => {
   }
 }
 
-const signOut = () => {
+const signOut = async () => {
+  await logoutRequest()
   logout()
   router.push('/')
 }
