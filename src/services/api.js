@@ -3,6 +3,7 @@ import router from '../router'
 import { authState, logout } from '../stores/auth'
 
 const LOGIN_URL = '/auth/login'
+const LOGOUT_URL = '/auth/logout'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
@@ -23,7 +24,11 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && error.config?.headers?.Authorization) {
+    if (
+      error.response?.status === 401 &&
+      error.config?.headers?.Authorization &&
+      error.config.url !== LOGOUT_URL
+    ) {
       logout()
       router.push({
         name: 'login',
@@ -34,5 +39,5 @@ api.interceptors.response.use(
   },
 )
 
-export { LOGIN_URL }
+export { LOGIN_URL, LOGOUT_URL }
 export default api

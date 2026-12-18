@@ -1,11 +1,13 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
+import { logoutRequest } from '../../services/authService'
 import { authState, isAuthenticated, logout } from '../../stores/auth'
 
 const router = useRouter()
 const route = useRoute()
 
-const signOut = () => {
+const signOut = async () => {
+  await logoutRequest()
   logout()
   router.push('/')
 }

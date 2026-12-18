@@ -162,7 +162,10 @@ onBeforeUnmount(() => {
     <div class="d-flex justify-content-between align-items-start mb-4">
       <div>
         <h1 class="h3 card-title mb-1">Annuaire</h1>
-        <p class="text-muted mb-0" :class="{ invisible: loading && persons.length === 0 }">
+        <p
+          class="text-muted mb-0"
+          :class="{ invisible: error || (loading && persons.length === 0) }"
+        >
           <template v-if="searching">Recherche en cours…</template>
           <template v-else-if="directoryState.query">{{ resultLabel }}</template>
           <template v-else>{{ totalElements.toLocaleString('fr-FR') }} personnes</template>
